@@ -3,7 +3,7 @@ from modules import input_utils
 
 #ask if hourly wage or fixed income
 def addIncome(budget):
-    answer = input_utils.askWM("is your income hourly (w) or monthly (m) calculated ")
+    answer = input_utils.askWM("is your income calcuated hourly (w) or monthly (m)  ")
       
     if answer.lower() == "w":
         addWage(budget)
