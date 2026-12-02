@@ -7,7 +7,7 @@ def addIncome(budget):
       
     if answer.lower() == "h":
         budget, userSalary, workLoad = addWage(budget)
-        CalcWorkload(workLoad, None, userSalary, answer)
+        budget["income"]= CalcWorkload(workLoad, None, userSalary, answer)
 
     elif answer.lower() == "m":
         budget, newSalary, workLoad = addMontly(budget)
@@ -20,30 +20,14 @@ def addIncome(budget):
 #code for weekly wage
     
 def addWage(budget):
-    if budget["income"] is None:
-
-        userSalary = input_utils.askValue("Please enter your hourly wage: ")
-        budget["income"] = newSalary
-        
-
-    else:   
-        userSalary = budget["income"]
-        
+    
+    userSalary = input_utils.askValue("Please enter your hourly wage: ")
+    budget["income"] = userSalary
+          
+    userSalary = budget["income"]
     newSalary = budget["income"]
-    while True:
-        awnser = input ("Do you want to edit your existing Salary? y/n:")
-        if awnser.lower() == "y":
 
-            newSalary = input_utils.askValue("Please enter your new hourly Wage:")
-            break
-
-        
-        elif awnser.lower() == "n":
-            break
-
-        else :
-            print("Error: Please enter y or n") 
-
+                
 #demand hours per week
     while True:
         workLoad = float(input("How many hours do you work per week? (For example: 50 )"))
