@@ -24,8 +24,8 @@ def askWM(message):
     while True:
         answer = input(message)
         
-        if answer.strip().lower() == "w":
-            return "w"
+        if answer.strip().lower() == "h":
+            return "h"
         elif answer.strip().lower() == "m":
             return "m"
         else:

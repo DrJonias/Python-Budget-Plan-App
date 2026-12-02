@@ -3,27 +3,46 @@ from modules import input_utils
 
 #ask if hourly wage or fixed income
 def addIncome(budget):
-    answer = input_utils.askWM("is your income calcuated hourly (w) or monthly (m)  ")
+    answer = input_utils.askWM("is your income calcuated hourly (h) or monthly (m)  ")
       
-    if answer.lower() == "w":
-        addWage(budget)
-      
+    if answer.lower() == "h":
+        budget, userSalary, workLoad = addWage(budget)
+        CalcWorkload(workLoad, None, userSalary, answer)
+
     elif answer.lower() == "m":
-        addMontly(budget)
+        budget, newSalary, workLoad = addMontly(budget)
+        CalcWorkload(workLoad, newSalary, None, answer)
     else:
         print("something went wrong, nothing happend")
-      
+    
+    return budget
+
 #code for weekly wage
     
 def addWage(budget):
     if budget["income"] is None:
 
         userSalary = input_utils.askValue("Please enter your hourly wage: ")
-        budget["income"] = userSalary
+        budget["income"] = newSalary
         
 
     else:   
         userSalary = budget["income"]
+        
+    newSalary = budget["income"]
+    while True:
+        awnser = input ("Do you want to edit your existing Salary? y/n:")
+        if awnser.lower() == "y":
+
+            newSalary = input_utils.askValue("Please enter your new hourly Wage:")
+            break
+
+        
+        elif awnser.lower() == "n":
+            break
+
+        else :
+            print("Error: Please enter y or n") 
 
 #demand hours per week
     while True:
@@ -40,6 +59,8 @@ def addWage(budget):
             break
             
     budget["income"] = userSalary
+    
+    return budget,newSalary, workLoad
 
 
 
@@ -93,13 +114,19 @@ def addMontly(budget):
     
     
     #Calculation salary to workload to get 100% Salary
-def CalcWorkload(workLoad,newSalary):
-
-    workdLoad100 = workLoad / 100
-    salary100 = newSalary / workdLoad100
+def CalcWorkload(workLoad,newSalary,userSalary,answer):
+    if answer.lower() == "m":
+        workdLoad100 = workLoad / 100
+        salary100 = newSalary / workdLoad100
+        print("Your full-time salary (100%) is: CHF",salary100,)
         
-    print("Your full-time salary (100%) is",salary100,)
+    elif answer.lower() == "h":
+            monthlySalary = userSalary * workLoad * 52 / 12
+            print("Your Monthly salary is: CHF", round(monthlySalary, 2))
+            return monthlySalary
 
+  
+        
     
 
     
