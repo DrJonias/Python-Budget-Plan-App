@@ -1,60 +1,213 @@
 from modules import input_utils
 
+# US1 Add items
 def addItem(budget):
-   
-    name = input_utils.askText("what is the item called? ")
-    category = input_utils.askText("what category do you want to add to? ")
-    value = input_utils.askValue("what is the value of the item? ")
-    interval = input_utils.askMonthYear()
+    count = 0
 
-    item = {"name": name, "category": category, "value": value, "interval": interval}
+    # Ask for the name
+    while True:
+            name = input("What is the item called? ").strip()
+
+            if name:
+                break
+
+            print("Name must not be empty.")
+
+    # Ask for the category
+    category = input("What is the category? ").strip().capitalize()
+
+    if not category:
+            category = "Miscellaneous"
+
+    # Ask for the amount
+    while True:
+            value_input = input("What is the amount? ").strip()
+
+            if "," in value_input:
+                print("Please use a dot as decimal separator (e.g. 1450.50).")
+                continue
+
+            try:
+                value = float(value_input)
+
+                if 0 < value < float("inf"):
+                    break
+
+            except ValueError:
+                pass
+
+            print("Please enter a positive number.")
+
+    # Ask for the interval
+    while True:
+            interval = input("Interval [m]onthly / [y]early: ").strip().lower()
+
+            if interval in ["m", "y"]:
+                break
+
+            print("Please enter m or y.")
+
+    # Save item
+    item = {
+            "name": name,
+            "category": category,
+            "value": value,
+            "interval": interval
+        }
+
     budget["items"].append(item)
-    print(f"Item '{name}' added successfully.")
+    count += 1
 
+    print(f"{name} added.")
+
+     # Add another item?
+    while True:
+            answer = input("Add another item? (y/n): ").strip().lower()
+
+            if answer in ["y", "n"]:
+                break
+
+            print("Please enter y or n.")
+
+    if answer == "n":
+            print(f"{count} items added.")
+            return
+
+# US2 List and edit items
+# List all items
+def listItems(budget):
+    for index, item in enumerate(budget["items"], start=1):
+
+        amount = f"{item['value']:,.2f}".replace(",", "'")
+        interval = "monthly" if item["interval"] == "m" else "yearly"
+
+        print(f"{index}) {item['name']} - CHF {amount} - {item['category']} - {interval}")
+
+# Select an item by its index
+def selectItem(budget):
+    total = len(budget["items"])
+
+    while True:
+        answer = input("Item number (Enter to cancel): ").strip()
+
+        if answer == "":
+            return None
+
+        try:
+            number = int(answer)
+
+            if 1 <= number <= total:
+                return number - 1
+
+        except ValueError:
+            pass
+
+        print(f"Please enter a number between 1 and {total}.")
+
+# Edit an item
 def editItem(budget):
+
     if not budget["items"]:
-        print("No items to edit.")
+        print("No items recorded yet.")
         return
 
-    #list items with their index
+    # Display items
     print("\n--- Current Items ---")
-    for index, item in enumerate(budget["items"], start=1):
-        print(f"{index}) {item['name']} - {item['category']} - {item['value']} - {item['interval']}")
+    listItems(budget)
 
-    try:
-        item_index = int(input("Enter the index of the item you want to edit: ")) - 1
-        
-        if 0 <= item_index < len(budget["items"]):
-            current_item = budget["items"][item_index]
-            print(f"Editing: {current_item['name']} (Press Enter to keep the current value)")
+    # Select item
+    index = selectItem(budget)
 
-            name = input(f"New name [{current_item['name']}]: ") or current_item['name']
-            category = input(f"New category [{current_item['category']}]: ") or current_item['category']
-            
-            val_input = input(f"New value [{current_item['value']}]: ")
-            value = float(val_input) if val_input else current_item['value']
+    if index is None:
+        return
 
-            while True:
-                interval_input = input(f"New interval [m/y] [{current_item['interval']}]: ").strip().lower()
-                if not interval_input:
-                    interval = current_item['interval']
-                    break
-                elif interval_input in ["m", "y"]:
-                    interval = interval_input
-                    break
-                print("Invalid input. Please enter 'm' or 'y'.")
+    item = budget["items"][index]
 
-            # Update the item
-            budget["items"][item_index] = {
-                "name": name,
-                "category": category,
-                "value": value,
-                "interval": interval
-            }
-            print("Item updated successfully!")
-        else:
-            print("Error: Invalid item index.")
-            
-    except ValueError:
-        print("Error: Please enter a valid number.")
-        
+    print(f"\nEditing {item['name']}")
+    print("Press Enter to keep the current value.")
+
+    # Edit name
+    name = input(f"New name [{item['name']}]: ").strip()
+
+    if name:
+        item["name"] = name
+
+    # Edit category
+    category = input(f"New category [{item['category']}]: ").strip()
+
+    if category:
+        item["category"] = category.capitalize()
+
+    # Edit amount
+    while True:
+        answer = input(f"New amount [{item['value']:.2f}]: ").strip()
+
+        if answer == "":
+            break
+
+        if "," in answer:
+            print("Please use a dot as decimal separator (e.g. 1450.50).")
+            continue
+
+        try:
+            value = float(answer)
+
+            if 0 < value < float("inf"):
+                item["value"] = value
+                break
+
+        except ValueError:
+            pass
+
+        print("Please enter a positive number.")
+
+    # Edit interval
+    while True:
+        interval = input(f"New interval [m/y] [{item['interval']}]: ").strip().lower()
+
+        if interval == "":
+            break
+
+        if interval in ["m", "y"]:
+            item["interval"] = interval
+            break
+
+        print("Please enter m or y.")
+
+    print("Item updated successfully!")
+
+# US3 Delete items
+def deleteItem(budget):
+
+    if not budget["items"]:
+        print("No items to delete.")
+        return
+
+    # Display items
+    print("\n--- Current Items ---")
+    listItems(budget)
+
+    # Select item
+    index = selectItem(budget)
+
+    if index is None:
+        return
+
+    item = budget["items"][index]
+
+    # Ask for confirmation
+    while True:
+        answer = input(f"Delete {item['name']}? (y/n): ").strip().lower()
+
+        if answer in ["y", "n"]:
+            break
+
+        print("Please enter y or n.")
+
+    # Delete or cancel
+    if answer == "y":
+        budget["items"].pop(index)
+        print(f"{item['name']} deleted.")
+
+    else:
+        print("Deletion cancelled.")

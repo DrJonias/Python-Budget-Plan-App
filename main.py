@@ -30,7 +30,7 @@ def main(message):
         #show overview
         case "1":
             report.showOverview(budget)
-            input("press any button to return to main menu")
+            input("press Enter to return to main menu")
             main("What do you want to do?")
 
         #add item
@@ -55,7 +55,13 @@ def main(message):
 
         #delete item
         case "4":
-            print(4)
+            items.deleteItem(budget)
+
+            #restart the main menu cycle
+            main("""
+            Position deleted
+            What do you want to do?
+            """)
 
         #add or edit income
         case "5":
@@ -70,7 +76,7 @@ def main(message):
 
         #export as pdf
         case "6":
-            print(6)
+            report.exportAsPDF(budget)
 
         #save
         case "7":

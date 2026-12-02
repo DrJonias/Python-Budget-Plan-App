@@ -1,15 +1,5 @@
-def calculateRemainingBudget(budget: dict):
+from fpdf import FPDF
 
-    if budget["income"] != None:
-        totalExenses = 0
-        for item in budget["items"]:
-            totalExenses = totalExenses + int(item["value"])
-        print(item["value"])    
-
-        rest = budget["income"] - totalExenses
-        print(rest)
-    else: 
-        print("no income given")
 
 #prints the overview
 #Name is at least 15 character wide and left bound.
@@ -17,16 +7,137 @@ def calculateRemainingBudget(budget: dict):
 #Value is at least 10 characters wiede and right bound.
 #Interval is at least 8 character wide and right bound.
 def showOverview(budget):
-    line = "+" + "-" * 17 + "+" + "-" * 14 + "+" + "-" * 12 + "+" + "-" * 10 + "+"
+    line = "+" + "-" * 17 + "+" + "-" * 12 + "+" + "-" * 12 + "+"
+
+    categories = {item["category"].strip().capitalize() for item in budget["items"]}
+
 
     print(line)
-    print(f"| {'Name':<15} | {'Category':<12} | {'Value':>10} | {'Interval':<8} |")
+    print(f"| {'Name':<15} | {'Monthly':>10} | {'Yearly':<10} |")
     print(line)
 
-    for item in budget["items"]:
-        print(f"| {item['name']:<15} | {item['category']:<12} | {item['value']:>10.2f} | {item['interval']:<8} |")
+    #Print Category 
+    total = 0
+    for category in categories:
 
+        #Print Category total
+        categoryTotal = 0
+        for item in budget["items"]:
+            if item["category"].strip().capitalize() == category:
+                if item["interval"] == "y":
+                    categoryTotal += item["value"]/12
+                categoryTotal += item["value"]
+                total += categoryTotal
+        print(line)
+        print(f"| \033[1m{category:<15}\033[0m | \033[1m{categoryTotal:>10.2f}\033[0m | \033[1m{categoryTotal*12:>10.2f}\033[0m |")
+        print(line)
+
+        #Print items in category
+        for item in budget["items"]:
+            if item["category"].strip().capitalize() == category:
+                if item["interval"] == "y":
+                    print(f"| {item["name"]:<15} | {item["value"] / 12:>10.2f} | {item["value"]:>10.2f} |")   
+                elif item["interval"] == "m":
+                    print(f"| {item["name"]:<15} | {item["value"]:>10.2f} | {item["value"]*12:>10.2f} |")   
+                else:
+                    print("invalid interval")
+        print(line)
+
+    #print total
     print(line)
+    print(f"| {'Total':<15} | {total:>10.2f} | {total*12:>10.2f} |")
+    print(line)
+
+    #print remaining budget
+    print()
+    print(line)
+    print(f"| {"Income Calculation":^41} |")
+    print(line)
+    
+    if budget["income"] == None:
+        print(f"| {"No income given":^41} |")
+    else:
+        print(f"| {'Income':<15} | {budget["income"]:>10.2f} | {budget["income"]*12:>10.2f} |")
+        print(f"| {'Expenses':<15} | {total:>10.2f} | {total*12:>10.2f} |")
+        print(f"| {'Remaining':<15} | {budget["income"]-total:>10.2f} | {(budget["income"]-total)*12:>10.2f} |")
+        print(line)
+              
+
 
 def exportAsPDF(budget):
-    print(budget)
+    #create PDF
+    pdf = FPDF()
+    #add page to PDF
+    pdf.add_page()
+
+    #add title
+    pdf.set_font("Helvetica", "B", 16)
+    pdf.cell(0, 12, "Budget Overview", new_x="LMARGIN", new_y="NEXT")
+
+    #add header
+    pdf.set_font("Helvetica", "B", 10)
+    pdf.cell(80, 8, "Name", border=1)
+    pdf.cell(40, 8, "Monthly", border=1, align="R")
+    pdf.cell(40, 8, "Yearly", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+
+    #get categories
+    categories = {item["category"].strip().capitalize() for item in budget["items"]}
+
+    total = 0
+    for category in categories:
+        categoryTotal = 0
+        for item in budget["items"]:
+            if item["category"].strip().capitalize() == category:
+                if item["interval"] == "y":
+                    categoryTotal += item["value"] / 12
+                else:
+                    categoryTotal += item["value"]
+        total += categoryTotal
+
+        #make header bold
+        pdf.set_font("Helvetica", "B", 10)
+        pdf.cell(80, 8, category, border=1)
+        pdf.cell(40, 8, f"{categoryTotal:.2f}", border=1, align="R")
+        pdf.cell(40, 8, f"{categoryTotal * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+
+        #add data to table
+        pdf.set_font("Helvetica", "", 10)
+        for item in budget["items"]:
+            if item["category"].strip().capitalize() == category:
+                if item["interval"] == "y":
+                    monthly = item["value"] / 12
+                else:
+                    monthly = item["value"]
+                pdf.cell(80, 8, item["name"], border=1)
+                pdf.cell(40, 8, f"{monthly:.2f}", border=1, align="R")
+                pdf.cell(40, 8, f"{monthly * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+
+    #add total
+    pdf.set_font("Helvetica", "B", 10)
+    pdf.cell(80, 8, "Total", border=1)
+    pdf.cell(40, 8, f"{total:.2f}", border=1, align="R")
+    pdf.cell(40, 8, f"{total * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+
+    #claculating and showing remaining budget
+    remaining = budget["income"] - total
+    pdf.ln(8)   # etwas Abstand
+    pdf.set_font("Helvetica", "B", 12)
+    pdf.cell(0, 10, "Income Calculation", new_x="LMARGIN", new_y="NEXT")
+
+    pdf.set_font("Helvetica", "", 10)
+    pdf.cell(80, 8, "Income", border=1)
+    pdf.cell(40, 8, f"{budget['income']:.2f}", border=1, align="R")
+    pdf.cell(40, 8, f"{budget['income'] * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+
+    pdf.cell(80, 8, "Expenses", border=1)
+    pdf.cell(40, 8, f"{total:.2f}", border=1, align="R")
+    pdf.cell(40, 8, f"{total * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+
+    pdf.set_font("Helvetica", "B", 10)
+    pdf.cell(80, 8, "Remaining", border=1)
+    pdf.cell(40, 8, f"{remaining:.2f}", border=1, align="R")
+    pdf.cell(40, 8, f"{remaining * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+
+    #save pdf
+    pdf.output("budget_overview.pdf")
+    print("PDF saved as budget_overview.pdf")
