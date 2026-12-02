@@ -1,5 +1,6 @@
 from modules import input_utils
 
+# US1 Add items
 def addItem(budget):
     count = 0
 
@@ -74,7 +75,8 @@ def addItem(budget):
             print(f"{count} items added.")
             return
 
-    # List all items
+# US2 List and edit items
+# List all items
 def listItems(budget):
     for index, item in enumerate(budget["items"], start=1):
 
@@ -175,3 +177,39 @@ def editItem(budget):
         print("Please enter m or y.")
 
     print("Item updated successfully!")
+
+# US3 Delete items
+def deleteItem(budget):
+
+    if not budget["items"]:
+        print("No items to delete.")
+        return
+
+    # Display items
+    print("\n--- Current Items ---")
+    listItems(budget)
+
+    # Select item
+    index = selectItem(budget)
+
+    if index is None:
+        return
+
+    item = budget["items"][index]
+
+    # Ask for confirmation
+    while True:
+        answer = input(f"Delete {item['name']}? (y/n): ").strip().lower()
+
+        if answer in ["y", "n"]:
+            break
+
+        print("Please enter y or n.")
+
+    # Delete or cancel
+    if answer == "y":
+        budget["items"].pop(index)
+        print(f"{item['name']} deleted.")
+
+    else:
+        print("Deletion cancelled.")
