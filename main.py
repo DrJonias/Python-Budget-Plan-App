@@ -55,7 +55,13 @@ def main(message):
 
         #delete item
         case "4":
-            print(4)
+            items.deleteItem(budget)
+
+            #restart the main menu cycle
+            main("""
+            Position deleted
+            What do you want to do?
+            """)
 
         #add or edit income
         case "5":

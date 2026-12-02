@@ -5,7 +5,7 @@ def addItem(budget):
     count = 0
 
     # Ask for the name
-        while True:
+    while True:
             name = input("What is the item called? ").strip()
 
             if name:
@@ -13,16 +13,14 @@ def addItem(budget):
 
             print("Name must not be empty.")
 
-     # Ask for the category
-        category = input("What is the category? ").strip().capitalize()
+    # Ask for the category
+    category = input("What is the category? ").strip().capitalize()
 
-        if not category:
+    if not category:
             category = "Miscellaneous"
 
-        interval = input_utils.askMonthYear()
-
-     # Ask for the amount
-        while True:
+    # Ask for the amount
+    while True:
             value_input = input("What is the amount? ").strip()
 
             if "," in value_input:
@@ -41,7 +39,7 @@ def addItem(budget):
             print("Please enter a positive number.")
 
     # Ask for the interval
-        while True:
+    while True:
             interval = input("Interval [m]onthly / [y]early: ").strip().lower()
 
             if interval in ["m", "y"]:
@@ -50,20 +48,20 @@ def addItem(budget):
             print("Please enter m or y.")
 
     # Save item
-        item = {
+    item = {
             "name": name,
             "category": category,
             "value": value,
             "interval": interval
         }
 
-        budget["items"].append(item)
-        count += 1
+    budget["items"].append(item)
+    count += 1
 
-        print(f"{name} added.")
+    print(f"{name} added.")
 
      # Add another item?
-        while True:
+    while True:
             answer = input("Add another item? (y/n): ").strip().lower()
 
             if answer in ["y", "n"]:
@@ -71,7 +69,7 @@ def addItem(budget):
 
             print("Please enter y or n.")
 
-        if answer == "n":
+    if answer == "n":
             print(f"{count} items added.")
             return
 
