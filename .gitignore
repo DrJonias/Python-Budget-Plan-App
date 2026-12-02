@@ -9,7 +9,9 @@ __pycache__/
 budget.json
 invalid_budget.json
 budget_report_*.txt
+budget_overview.pdf
 
 # OS / editor files
 .DS_Store
 .vscode/
+
