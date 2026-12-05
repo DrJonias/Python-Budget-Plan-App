@@ -1,5 +1,6 @@
 from fpdf import FPDF
-
+import os
+from datetime import date
 
 #returns the monthly amount of an item ("y" gets divided by 12)
 def toMonthly(item):
@@ -109,6 +110,10 @@ def exportAsPDF(budget):
         print("Nothing to export. Add items first.")
         return
 
+    filename = f"budget_report_{date.today()}.pdf"
+
+    alreadyExists = os.path.exists(filename)
+
     #create PDF
     pdf = FPDF()
     #add page to PDF
@@ -212,5 +217,13 @@ def exportAsPDF(budget):
             pdf.cell(0, 8, "No reserve left.", new_x="LMARGIN", new_y="NEXT")
 
     #save pdf
-    pdf.output("budget_overview.pdf")
-    print("PDF saved as budget_overview.pdf")
+    try:
+        pdf.output(filename)
+    except OSError:
+        print(f"Error: {filename} could not be saved.")
+        return
+
+    if alreadyExists:
+        print(f"Report saved as {filename} (existing file overwritten)")
+    else:
+        print(f"Report saved as {filename}")

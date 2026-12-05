@@ -214,7 +214,7 @@ As a Budget Owner with recorded income, I want to see how much I have left after
 As a Budget Owner, I want to save my overview as a text file, so that I can share it with a Report Reader.
 
 **Acceptance criteria**
-1. **Given** the reference budget on 14 October 2026, **when** I choose "Export report", **then** the file `budget_report_2026-10-14.txt` is created in the program folder and "Report saved as budget_report_2026-10-14.txt" is shown.
+1. **Given** the reference budget on 14 October 2026, **when** I choose "Export report", **then** the file `budget_report_2026-10-14.txt` is created in the program folder and "Report saved as budget_report_2026-10-14.pdf" is shown.
 2. **Given** an exported report, **then** its content is identical to the overview from US6, plus the remaining budget from US7 if an income is recorded.
 3. **Given** a report for today already exists, **when** I export again, **then** the file is overwritten and the message says so.
 4. **Given** a budget without items, **when** I choose "Export report", **then** "Nothing to export. Add items first." is shown and no file is created.

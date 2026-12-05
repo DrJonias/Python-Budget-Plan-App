@@ -10,6 +10,7 @@ budget.json
 invalid_budget.json
 budget_report_*.txt
 budget_overview.pdf
+budget_report_*.pdf
 
 # OS / editor files
 .DS_Store
