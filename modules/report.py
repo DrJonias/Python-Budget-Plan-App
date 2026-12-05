@@ -78,14 +78,28 @@ def showOverview(budget):
     print(line)
     print(f"| {"Income Calculation":^49} |")
     print(line)
-    
-    if budget["income"] == None:
-        print(f"| {"No income given":^49} |")
-    else:
-        print(f"| {'Income':<23} | {formatAmount(budget["income"]):>10} | {formatAmount(budget["income"]*12):>10} |")
-        print(f"| {'Expenses':<23} | {formatAmount(total):>10} | {formatAmount(total*12):>10} |")
-        print(f"| {'Remaining':<23} | {formatAmount(budget["income"]-total):>10} | {formatAmount((budget["income"]-total)*12):>10} |")
+
+    #without income no remaining budget is calculated
+    if budget["income"] is None:
+        print(f"| {"No income recorded.":^49} |")
         print(line)
+        print("No income recorded. Set an income to see your remaining budget.")
+        return
+
+    remaining = budget["income"] - total
+    percent = total / budget["income"] * 100
+    percentText = f"{percent:.1f} %"
+
+    print(f"| {'Income':<23} | {formatAmount(budget["income"]):>10} | {formatAmount(budget["income"]*12):>10} |")
+    print(f"| {'Expenses':<23} | {formatAmount(total):>10} | {formatAmount(total*12):>10} |")
+    print(f"| {'Remaining':<23} | {formatAmount(remaining):>10} | {formatAmount(remaining*12):>10} |")
+    print(f"| {'Expenses in % of income':<23} | {percentText:>10} | {'':>10} |")
+    print(line)
+
+    if round(remaining, 2) < 0:
+        print(f"Warning: your expenses exceed your income by CHF {formatAmount(-remaining)}.")
+    elif round(remaining, 2) == 0:
+        print("No reserve left.")
               
 
 
@@ -159,18 +173,19 @@ def exportAsPDF(budget):
     pdf.cell(40, 8, formatAmount(total), border=1, align="R")
     pdf.cell(40, 8, formatAmount(total * 12), border=1, align="R", new_x="LMARGIN", new_y="NEXT")
 
-    #claculating and showing remaining budget
+        #claculating and showing remaining budget
     pdf.ln(8)
     pdf.set_font("Helvetica", "B", 12)
     pdf.cell(0, 10, "Income Calculation", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font("Helvetica", "", 10)
 
+    #without income no remaining budget is calculated
     if budget["income"] is None:
-        pdf.set_font("Helvetica", "", 10)
-        pdf.cell(160, 8, "No income given", border=1, align="C", new_x="LMARGIN", new_y="NEXT")
+        pdf.cell(160, 8, "No income recorded. Set an income to see your remaining budget.", border=1, align="C", new_x="LMARGIN", new_y="NEXT")
     else:
         remaining = budget["income"] - total
+        percent = total / budget["income"] * 100
 
-        pdf.set_font("Helvetica", "", 10)
         pdf.cell(80, 8, "Income", border=1)
         pdf.cell(40, 8, formatAmount(budget["income"]), border=1, align="R")
         pdf.cell(40, 8, formatAmount(budget["income"] * 12), border=1, align="R", new_x="LMARGIN", new_y="NEXT")
@@ -183,6 +198,18 @@ def exportAsPDF(budget):
         pdf.cell(80, 8, "Remaining", border=1)
         pdf.cell(40, 8, formatAmount(remaining), border=1, align="R")
         pdf.cell(40, 8, formatAmount(remaining * 12), border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+
+        pdf.set_font("Helvetica", "", 10)
+        pdf.cell(80, 8, "Expenses in % of income", border=1)
+        pdf.cell(40, 8, f"{percent:.1f} %", border=1, align="R")
+        pdf.cell(40, 8, "", border=1, new_x="LMARGIN", new_y="NEXT")
+
+        pdf.ln(4)
+        if round(remaining, 2) < 0:
+            pdf.set_font("Helvetica", "B", 10)
+            pdf.cell(0, 8, f"Warning: your expenses exceed your income by CHF {formatAmount(-remaining)}.", new_x="LMARGIN", new_y="NEXT")
+        elif round(remaining, 2) == 0:
+            pdf.cell(0, 8, "No reserve left.", new_x="LMARGIN", new_y="NEXT")
 
     #save pdf
     pdf.output("budget_overview.pdf")
