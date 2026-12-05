@@ -34,7 +34,7 @@ Lena is 21 and about to move into her first apartment in Basel. In September she
 2. She opens the **overview** and sees all costs grouped by category, with yearly bills converted to monthly amounts. Housing makes up almost two thirds of her expenses.
 3. She adds her income by entering her full-time salary and her **workload of 60%**. The app shows her remaining budget: it is negative, and a warning appears.
 4. Lena changes her workload to 70%. Now the remaining budget is positive, with a small reserve.
-5. She **exports the report** as a text file to discuss it with her parents before signing the contract.
+5. She **exports the report** as a PDF file to discuss it with her parents before signing the contract.
 6. She chooses **Save & exit**. A few weeks later she opens the app again, and her budget is loaded, so she can update the health insurance premium for the next year.
 
 ---
@@ -56,7 +56,7 @@ Budget Planner is a single-user application without login. We distinguish two ro
 - **No forgotten yearly bills:** Yearly costs are converted to monthly amounts, so they are part of the budget from the start.
 - **Income is optional:** The app is useful with expenses alone. Once income is added, it shows the remaining budget and warns if it is negative.
 - **Flexible income entry:** Income can be entered as a monthly salary, from a workload percentage or from an hourly wage.
-- **Easy to share:** The overview can be exported as a text file and shared with people who don't use the app.
+- **Easy to share:** The overview can be exported as a PDF file and shared with people who don't use the app.
 - **No setup needed:** No account, no bank connection, no spreadsheet formulas. Start the app and enter your costs.
 
 ---

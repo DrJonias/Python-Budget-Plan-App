@@ -78,17 +78,10 @@ def main(message):
                 What do you want to do?
                 """)
 
-        #save
-        case "7":
+        #save & exit
+        case "0":   
             storage.saveBudgetToJson(budget)
-            main("""
-                Budget saved
-                What do you want to do?
-                """)
-
-        #exit
-        case "8":   
-            print("closing")
+            print("Budget saved. Closing.")
 
         #every other input
         case _:
