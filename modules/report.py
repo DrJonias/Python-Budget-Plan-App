@@ -17,6 +17,11 @@ def formatAmount(amount):
 #Value is at least 10 characters wiede and right bound.
 #Interval is at least 8 character wide and right bound.
 def showOverview(budget):
+
+    if not budget["items"]:
+        print("No expenses recorded yet. Add items first.")
+        return
+
     line = "+" + "-" * 25 + "+" + "-" * 12 + "+" + "-" * 12 + "+"
 
     categories = {item["category"].strip().capitalize() for item in budget["items"]}
@@ -85,6 +90,11 @@ def showOverview(budget):
 
 
 def exportAsPDF(budget):
+
+    if not budget["items"]:
+        print("Nothing to export. Add items first.")
+        return
+
     #create PDF
     pdf = FPDF()
     #add page to PDF
