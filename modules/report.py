@@ -7,19 +7,23 @@ def toMonthly(item):
         return item["value"] / 12
     return item["value"]
 
+#formats an amount in swiss format, e.g. 1600 -> 1'600.00
+def formatAmount(amount):
+    return f"{amount:,.2f}".replace(",", "'")
+
 #prints the overview
 #Name is at least 15 character wide and left bound.
 #Category is at least 12 characters wide and left bound.
 #Value is at least 10 characters wiede and right bound.
 #Interval is at least 8 character wide and right bound.
 def showOverview(budget):
-    line = "+" + "-" * 17 + "+" + "-" * 12 + "+" + "-" * 12 + "+"
+    line = "+" + "-" * 25 + "+" + "-" * 12 + "+" + "-" * 12 + "+"
 
     categories = {item["category"].strip().capitalize() for item in budget["items"]}
 
 
     print(line)
-    print(f"| {'Name':<15} | {'Monthly':>10} | {'Yearly':<10} |")
+    print(f"| {'Category / Item':<23} | {'Monthly':>10} | {'Yearly':>10} |")
     print(line)
 
     #calculate the total of every category
@@ -41,7 +45,7 @@ def showOverview(budget):
 
         #print category with its total (bold)
         print(line)
-        print(f"| \033[1m{category:<15}\033[0m | \033[1m{categoryTotal:>10.2f}\033[0m | \033[1m{categoryTotal*12:>10.2f}\033[0m |")
+        print(f"| \033[1m{category:<23}\033[0m | \033[1m{formatAmount(categoryTotal):>10}\033[0m | \033[1m{formatAmount(categoryTotal*12):>10}\033[0m |")
         print(line)
 
         #collect all items of this category
@@ -56,26 +60,26 @@ def showOverview(budget):
         #print items of this category
         for item in sortedItems:
             monthly = toMonthly(item)
-            print(f"| {item['name']:<15} | {monthly:>10.2f} | {monthly*12:>10.2f} |")
+            print(f"| {item['name']:<23} | {formatAmount(monthly):>10} | {formatAmount(monthly*12):>10} |")
         print(line)
 
     #print total
     print(line)
-    print(f"| {'Total':<15} | {total:>10.2f} | {total*12:>10.2f} |")
+    print(f"| {'Total':<23} | {formatAmount(total):>10} | {formatAmount(total*12):>10} |")
     print(line)
 
     #print remaining budget
     print()
     print(line)
-    print(f"| {"Income Calculation":^41} |")
+    print(f"| {"Income Calculation":^49} |")
     print(line)
     
     if budget["income"] == None:
-        print(f"| {"No income given":^41} |")
+        print(f"| {"No income given":^49} |")
     else:
-        print(f"| {'Income':<15} | {budget["income"]:>10.2f} | {budget["income"]*12:>10.2f} |")
-        print(f"| {'Expenses':<15} | {total:>10.2f} | {total*12:>10.2f} |")
-        print(f"| {'Remaining':<15} | {budget["income"]-total:>10.2f} | {(budget["income"]-total)*12:>10.2f} |")
+        print(f"| {'Income':<23} | {formatAmount(budget["income"]):>10} | {formatAmount(budget["income"]*12):>10} |")
+        print(f"| {'Expenses':<23} | {formatAmount(total):>10} | {formatAmount(total*12):>10} |")
+        print(f"| {'Remaining':<23} | {formatAmount(budget["income"]-total):>10} | {formatAmount((budget["income"]-total)*12):>10} |")
         print(line)
               
 
@@ -92,7 +96,7 @@ def exportAsPDF(budget):
 
     #add header
     pdf.set_font("Helvetica", "B", 10)
-    pdf.cell(80, 8, "Name", border=1)
+    pdf.cell(80, 8, "Category / Item", border=1)
     pdf.cell(40, 8, "Monthly", border=1, align="R")
     pdf.cell(40, 8, "Yearly", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
 
@@ -119,8 +123,8 @@ def exportAsPDF(budget):
         #make header bold
         pdf.set_font("Helvetica", "B", 10)
         pdf.cell(80, 8, category, border=1)
-        pdf.cell(40, 8, f"{categoryTotal:.2f}", border=1, align="R")
-        pdf.cell(40, 8, f"{categoryTotal * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+        pdf.cell(40, 8, formatAmount(categoryTotal), border=1, align="R")
+        pdf.cell(40, 8, formatAmount(categoryTotal * 12), border=1, align="R", new_x="LMARGIN", new_y="NEXT")
 
         #collect all items of this category
         categoryItems = []
@@ -136,14 +140,14 @@ def exportAsPDF(budget):
         for item in sortedItems:
             monthly = toMonthly(item)
             pdf.cell(80, 8, item["name"], border=1)
-            pdf.cell(40, 8, f"{monthly:.2f}", border=1, align="R")
-            pdf.cell(40, 8, f"{monthly * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
-            
+            pdf.cell(40, 8, formatAmount(monthly), border=1, align="R")
+            pdf.cell(40, 8, formatAmount(monthly * 12), border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+
     #add total
     pdf.set_font("Helvetica", "B", 10)
     pdf.cell(80, 8, "Total", border=1)
-    pdf.cell(40, 8, f"{total:.2f}", border=1, align="R")
-    pdf.cell(40, 8, f"{total * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(40, 8, formatAmount(total), border=1, align="R")
+    pdf.cell(40, 8, formatAmount(total * 12), border=1, align="R", new_x="LMARGIN", new_y="NEXT")
 
     #claculating and showing remaining budget
     pdf.ln(8)
@@ -158,17 +162,17 @@ def exportAsPDF(budget):
 
         pdf.set_font("Helvetica", "", 10)
         pdf.cell(80, 8, "Income", border=1)
-        pdf.cell(40, 8, f"{budget['income']:.2f}", border=1, align="R")
-        pdf.cell(40, 8, f"{budget['income'] * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+        pdf.cell(40, 8, formatAmount(budget["income"]), border=1, align="R")
+        pdf.cell(40, 8, formatAmount(budget["income"] * 12), border=1, align="R", new_x="LMARGIN", new_y="NEXT")
 
         pdf.cell(80, 8, "Expenses", border=1)
-        pdf.cell(40, 8, f"{total:.2f}", border=1, align="R")
-        pdf.cell(40, 8, f"{total * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+        pdf.cell(40, 8, formatAmount(total), border=1, align="R")
+        pdf.cell(40, 8, formatAmount(total * 12), border=1, align="R", new_x="LMARGIN", new_y="NEXT")
 
         pdf.set_font("Helvetica", "B", 10)
         pdf.cell(80, 8, "Remaining", border=1)
-        pdf.cell(40, 8, f"{remaining:.2f}", border=1, align="R")
-        pdf.cell(40, 8, f"{remaining * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+        pdf.cell(40, 8, formatAmount(remaining), border=1, align="R")
+        pdf.cell(40, 8, formatAmount(remaining * 12), border=1, align="R", new_x="LMARGIN", new_y="NEXT")
 
     #save pdf
     pdf.output("budget_overview.pdf")

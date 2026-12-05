@@ -75,7 +75,6 @@ def main(message):
         case "6":
             report.exportAsPDF(budget)
             main("""
-                PDF files saved in project folder.
                 What do you want to do?
                 """)
 
