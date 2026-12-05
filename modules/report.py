@@ -1,6 +1,12 @@
 from fpdf import FPDF
 
 
+#returns the monthly amount of an item ("y" gets divided by 12)
+def toMonthly(item):
+    if item["interval"] == "y":
+        return item["value"] / 12
+    return item["value"]
+
 #prints the overview
 #Name is at least 15 character wide and left bound.
 #Category is at least 12 characters wide and left bound.
@@ -16,31 +22,42 @@ def showOverview(budget):
     print(f"| {'Name':<15} | {'Monthly':>10} | {'Yearly':<10} |")
     print(line)
 
-    #Print Category 
-    total = 0
+    #calculate the total of every category
+    categoryTotals = {}
     for category in categories:
-
-        #Print Category total
         categoryTotal = 0
         for item in budget["items"]:
             if item["category"].strip().capitalize() == category:
-                if item["interval"] == "y":
-                    categoryTotal += item["value"]/12
-                categoryTotal += item["value"]
-                total += categoryTotal
+                categoryTotal += toMonthly(item)
+        categoryTotals[category] = categoryTotal
+
+    #sort categories: highest total first, if same total alphabetically
+    sortedCategories = sorted(categoryTotals, key=lambda category: (-round(categoryTotals[category], 2), category))
+
+    total = 0
+    for category in sortedCategories:
+        categoryTotal = categoryTotals[category]
+        total += categoryTotal
+
+        #print category with its total (bold)
         print(line)
         print(f"| \033[1m{category:<15}\033[0m | \033[1m{categoryTotal:>10.2f}\033[0m | \033[1m{categoryTotal*12:>10.2f}\033[0m |")
         print(line)
 
-        #Print items in category
+        #collect all items of this category
+        categoryItems = []
         for item in budget["items"]:
             if item["category"].strip().capitalize() == category:
-                if item["interval"] == "y":
-                    print(f"| {item["name"]:<15} | {item["value"] / 12:>10.2f} | {item["value"]:>10.2f} |")   
-                elif item["interval"] == "m":
-                    print(f"| {item["name"]:<15} | {item["value"]:>10.2f} | {item["value"]*12:>10.2f} |")   
-                else:
-                    print("invalid interval")
+                categoryItems.append(item)
+
+        #sort items: highest amount first, if same amount alphabetically
+        sortedItems = sorted(categoryItems, key=lambda item: (-round(toMonthly(item), 2), item["name"].lower()))
+
+        #print items of this category
+        for item in sortedItems:
+            monthly = toMonthly(item)
+            print(f"| {item['name']:<15} | {monthly:>10.2f} | {monthly*12:>10.2f} |")
+        print(line)
         print(line)
 
     #print total
