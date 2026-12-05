@@ -67,7 +67,7 @@ Budget Planner is a single-user application without login. We distinguish two ro
 | --- | --- | --- |
 | **Console interaction** | The app runs in the terminal with a numbered main menu. All data is entered with `input()`; all results are shown with `print()`. | All stories, S2 |
 | **Input validation** | Every input is checked for type, range and format (e.g. positive amounts, workload 1–100, weekly hours 1–168, `m`/`y` interval, valid item numbers, `y`/`n` confirmations). Invalid input shows an error message and asks again; the program never crashes because of user input. | US1–US5, US9, S2 |
-| **File processing** | The budget is **read** from and **written** to `budget.json`, including handling of missing and corrupted files. The overview is **written** to a dated `.txt` report. | US8, S1 |
+| **File processing** | The budget is **read** from and **written** to `budget.json`, including handling of missing and corrupted files. The overview is **written** to a dated `.pdf` report. | US8, S1 |
 
 ---
 
@@ -211,10 +211,10 @@ As a Budget Owner with recorded income, I want to see how much I have left after
 5. **Given** no income is recorded, **then** no remaining budget is calculated and "No income recorded. Set an income to see your remaining budget." is shown.
 
 ### US8 – Export report
-As a Budget Owner, I want to save my overview as a text file, so that I can share it with a Report Reader.
+As a Budget Owner, I want to save my overview as a pdf file, so that I can share it with a Report Reader.
 
 **Acceptance criteria**
-1. **Given** the reference budget on 14 October 2026, **when** I choose "Export report", **then** the file `budget_report_2026-10-14.txt` is created in the program folder and "Report saved as budget_report_2026-10-14.pdf" is shown.
+1. **Given** the reference budget on 14 October 2026, **when** I choose "Export report", **then** the file `budget_report_2026-10-14.pdf` is created in the program folder and "Report saved as budget_report_2026-10-14.pdf" is shown.
 2. **Given** an exported report, **then** its content is identical to the overview from US6, plus the remaining budget from US7 if an income is recorded.
 3. **Given** a report for today already exists, **when** I export again, **then** the file is overwritten and the message says so.
 4. **Given** a budget without items, **when** I choose "Export report", **then** "Nothing to export. Add items first." is shown and no file is created.
