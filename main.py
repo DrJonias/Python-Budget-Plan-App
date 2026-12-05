@@ -71,12 +71,13 @@ def main(message):
                 What do you want to do?
                 """)
 
-         
-            
-
         #export as pdf
         case "6":
             report.exportAsPDF(budget)
+            main("""
+                PDF files saved in project folder.
+                What do you want to do?
+                """)
 
         #save
         case "7":

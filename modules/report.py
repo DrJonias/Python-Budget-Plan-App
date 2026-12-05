@@ -119,25 +119,30 @@ def exportAsPDF(budget):
     pdf.cell(40, 8, f"{total * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
 
     #claculating and showing remaining budget
-    remaining = budget["income"] - total
-    pdf.ln(8)   # etwas Abstand
+    pdf.ln(8)
     pdf.set_font("Helvetica", "B", 12)
     pdf.cell(0, 10, "Income Calculation", new_x="LMARGIN", new_y="NEXT")
 
-    pdf.set_font("Helvetica", "", 10)
-    pdf.cell(80, 8, "Income", border=1)
-    pdf.cell(40, 8, f"{budget['income']:.2f}", border=1, align="R")
-    pdf.cell(40, 8, f"{budget['income'] * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+    if budget["income"] is None:
+        pdf.set_font("Helvetica", "", 10)
+        pdf.cell(160, 8, "No income given", border=1, align="C", new_x="LMARGIN", new_y="NEXT")
+    else:
+        remaining = budget["income"] - total
 
-    pdf.cell(80, 8, "Expenses", border=1)
-    pdf.cell(40, 8, f"{total:.2f}", border=1, align="R")
-    pdf.cell(40, 8, f"{total * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+        pdf.set_font("Helvetica", "", 10)
+        pdf.cell(80, 8, "Income", border=1)
+        pdf.cell(40, 8, f"{budget['income']:.2f}", border=1, align="R")
+        pdf.cell(40, 8, f"{budget['income'] * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
 
-    pdf.set_font("Helvetica", "B", 10)
-    pdf.cell(80, 8, "Remaining", border=1)
-    pdf.cell(40, 8, f"{remaining:.2f}", border=1, align="R")
-    pdf.cell(40, 8, f"{remaining * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+        pdf.cell(80, 8, "Expenses", border=1)
+        pdf.cell(40, 8, f"{total:.2f}", border=1, align="R")
+        pdf.cell(40, 8, f"{total * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
 
-    #save pdf
-    pdf.output("budget_overview.pdf")
-    print("PDF saved as budget_overview.pdf")
+        pdf.set_font("Helvetica", "B", 10)
+        pdf.cell(80, 8, "Remaining", border=1)
+        pdf.cell(40, 8, f"{remaining:.2f}", border=1, align="R")
+        pdf.cell(40, 8, f"{remaining * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+
+        #save pdf
+        pdf.output("budget_overview.pdf")
+        print("PDF saved as budget_overview.pdf")
