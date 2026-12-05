@@ -58,7 +58,6 @@ def showOverview(budget):
             monthly = toMonthly(item)
             print(f"| {item['name']:<15} | {monthly:>10.2f} | {monthly*12:>10.2f} |")
         print(line)
-        print(line)
 
     #print total
     print(line)
@@ -100,15 +99,21 @@ def exportAsPDF(budget):
     #get categories
     categories = {item["category"].strip().capitalize() for item in budget["items"]}
 
-    total = 0
+    #calculate the total of every category
+    categoryTotals = {}
     for category in categories:
         categoryTotal = 0
         for item in budget["items"]:
             if item["category"].strip().capitalize() == category:
-                if item["interval"] == "y":
-                    categoryTotal += item["value"] / 12
-                else:
-                    categoryTotal += item["value"]
+                categoryTotal += toMonthly(item)
+        categoryTotals[category] = categoryTotal
+
+    #sort categories: highest total first, if same total alphabetically
+    sortedCategories = sorted(categoryTotals, key=lambda category: (-round(categoryTotals[category], 2), category))
+
+    total = 0
+    for category in sortedCategories:
+        categoryTotal = categoryTotals[category]
         total += categoryTotal
 
         #make header bold
@@ -117,18 +122,23 @@ def exportAsPDF(budget):
         pdf.cell(40, 8, f"{categoryTotal:.2f}", border=1, align="R")
         pdf.cell(40, 8, f"{categoryTotal * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
 
-        #add data to table
-        pdf.set_font("Helvetica", "", 10)
+        #collect all items of this category
+        categoryItems = []
         for item in budget["items"]:
             if item["category"].strip().capitalize() == category:
-                if item["interval"] == "y":
-                    monthly = item["value"] / 12
-                else:
-                    monthly = item["value"]
-                pdf.cell(80, 8, item["name"], border=1)
-                pdf.cell(40, 8, f"{monthly:.2f}", border=1, align="R")
-                pdf.cell(40, 8, f"{monthly * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+                categoryItems.append(item)
 
+        #sort items: highest amount first, if same amount alphabetically
+        sortedItems = sorted(categoryItems, key=lambda item: (-round(toMonthly(item), 2), item["name"].lower()))
+
+        #add data to table
+        pdf.set_font("Helvetica", "", 10)
+        for item in sortedItems:
+            monthly = toMonthly(item)
+            pdf.cell(80, 8, item["name"], border=1)
+            pdf.cell(40, 8, f"{monthly:.2f}", border=1, align="R")
+            pdf.cell(40, 8, f"{monthly * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
+            
     #add total
     pdf.set_font("Helvetica", "B", 10)
     pdf.cell(80, 8, "Total", border=1)
@@ -160,6 +170,6 @@ def exportAsPDF(budget):
         pdf.cell(40, 8, f"{remaining:.2f}", border=1, align="R")
         pdf.cell(40, 8, f"{remaining * 12:.2f}", border=1, align="R", new_x="LMARGIN", new_y="NEXT")
 
-        #save pdf
-        pdf.output("budget_overview.pdf")
-        print("PDF saved as budget_overview.pdf")
+    #save pdf
+    pdf.output("budget_overview.pdf")
+    print("PDF saved as budget_overview.pdf")
