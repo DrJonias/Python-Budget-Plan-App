@@ -20,9 +20,21 @@ def addIncome(budget):
 #code for weekly wage
     
 def addWage(budget):
+    userSalary = budget.get("hourlyWage")
     
-    userSalary = input_utils.askValue("Please enter your hourly wage: ")
+    if userSalary is None:
+        userSalary = input_utils.askValue("Please enter your hourly wage: ")
+        
+    else:
+        answer = input(f"Do you want to change your hourly wage of CHF {userSalary}? y/n: ")
+        if answer.lower() =="y":
+            userSalary = input_utils.askValue("Please enter your new hourly wage: ")
+            
+    while userSalary <= 0:
+            print("Please enter a positive number.")
+            userSalary = input_utils.askValue("Please enter your hourly wage: ")
     budget["income"] = userSalary
+    budget["hourlyWage"] = userSalary
           
     userSalary = budget["income"]
     newSalary = budget["income"]
@@ -33,20 +45,21 @@ def addWage(budget):
         try:
             workLoad = float(input("How many hours do you work per week? (For example: 50 )"))
         except ValueError:
-            print("Error: Please enter a number between 0 and 168.")
+            print("Error: Please enter a number between 1 and 168.")
             continue
             
                    
-        if workLoad < 0 or workLoad > 168:
-            print("Error: Please enter a number between 0 and 168.")
+        if workLoad < 1 or workLoad > 168:
+            print("Error: Please enter a number between 1 and 168.")
             
                 
         elif workLoad > 0 or workLoad <= 168:
             break
             
     budget["income"] = userSalary
+    budget["workLoad"] = workLoad
     
-    return budget,newSalary, workLoad
+    return budget, newSalary, workLoad
 
 
 
@@ -59,6 +72,9 @@ def addMontly(budget):
 
     if budget["income"] is None:
             userSalary = input_utils.askValue("Please enter your monthly salary: ")
+            while userSalary <= 0:
+                print("Please enter a positive number.")
+                userSalary = input_utils.askValue("Please enter your full-time (100%) monthly salary: ")
             budget["income"] = userSalary
             
     else:   
@@ -67,12 +83,15 @@ def addMontly(budget):
 #Salary edit
 
     newSalary = budget["income"]
-    oldWorkload = budget.get("workLoad")
+    
     while True:
         awnser = input (f"Do you want to edit your existing Salary of: {userSalary}? y/n:")
         if awnser.lower() == "y":
 
-            newSalary = input_utils.askValue("Please enter your new salary:")
+            newSalary = input_utils.askValue("Please enter your new full-time (100%) salary:")
+            while newSalary <= 0:
+                print("Please enter a positive number.")
+                newSalary = input_utils.askValue("Please enter your new full-time (100%) salary:")
             break
 
         
@@ -86,11 +105,11 @@ def addMontly(budget):
         try:
             workLoad = float(input("What's your workload percentage? (For example: 80)"))
         except ValueError:
-            print("Error: Please enter a number between 0 and 100.")
+            print("Error: Please enter a number between 1 and 100.")
             continue
         
-        if workLoad < 0 or workLoad > 100:
-            print("Error: Please enter a number between 0 and 100.")
+        if workLoad < 1 or workLoad > 100:
+            print("Error: Please enter a number between 1 and 100.")
         
         
         elif workLoad > 0 or workLoad <100:
@@ -103,16 +122,15 @@ def addMontly(budget):
     #Calculation salary to workload to get 100% Salary
 def CalcWorkload(workLoad,newSalary,userSalary,answer):
     if answer.lower() == "m":
-        workdLoad100 = workLoad / 100
-        salary100 = newSalary / workdLoad100
+        monthlySalary = newSalary * workLoad / 100
         
-        print("New Income of CHF",newSalary)
-              
-        print("your full-timne salary (100%) would be",salary100)
+        print(f"Monthly salary: CHF {monthlySalary:,.2f}".replace(",", "'"))
+        return monthlySalary
         
     elif answer.lower() == "h":
             monthlySalary = userSalary * workLoad * 52 / 12
-            print("Your Monthly salary is: CHF", round(monthlySalary, 2))
+            
+            print(f"Monthly salary: CHF {monthlySalary:,.2f}".replace(",", "'"))
             return monthlySalary
         
     
