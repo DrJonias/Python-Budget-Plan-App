@@ -11,7 +11,7 @@ def addIncome(budget):
 
     elif answer.lower() == "m":
         budget, newSalary, workLoad = addMontly(budget)
-        CalcWorkload(workLoad, newSalary, None, answer)
+        budget["income"] = CalcWorkload(workLoad, newSalary, None, answer)
     else:
         print("something went wrong, nothing happend")
     
@@ -29,6 +29,9 @@ def addWage(budget):
         answer = input(f"Do you want to change your hourly wage of CHF {userSalary}? y/n: ")
         if answer.lower() =="y":
             userSalary = input_utils.askValue("Please enter your new hourly wage: ")
+        
+        elif answer.lower() == "n":
+            pass
             
     while userSalary <= 0:
             print("Please enter a positive number.")
@@ -70,36 +73,32 @@ def addWage(budget):
 #ADDINCOME restrcit input
 def addMontly(budget):
 
-    if budget["income"] is None:
-            userSalary = input_utils.askValue("Please enter your monthly salary: ")
-            while userSalary <= 0:
-                print("Please enter a positive number.")
-                userSalary = input_utils.askValue("Please enter your full-time (100%) monthly salary: ")
-            budget["income"] = userSalary
-            
-    else:   
-        userSalary= budget["income"]
+    salaryExisted = budget.get("fullTimeSalary") is not None
 
-#Salary edit
+    if salaryExisted:
+        newSalary = budget["fullTimeSalary"]
 
-    newSalary = budget["income"]
-    
-    while True:
-        awnser = input (f"Do you want to edit your existing Salary of: {userSalary}? y/n:")
-        if awnser.lower() == "y":
+        while True:
+            awnser = input(f"Do you want to edit your existing Salary of: {newSalary}? y/n:")
 
-            newSalary = input_utils.askValue("Please enter your new full-time (100%) salary:")
-            while newSalary <= 0:
-                print("Please enter a positive number.")
+            if awnser.lower() == "y":
                 newSalary = input_utils.askValue("Please enter your new full-time (100%) salary:")
-            break
+                break
 
-        
-        elif awnser.lower() == "n":
-            break
+            elif awnser.lower() == "n":
+                break
 
-        else :
-            print("Error: Please enter y or n") 
+            else:
+                print("Error: Please enter y or n")
+
+    else:
+        newSalary = input_utils.askValue("Please enter your full-time (100%) monthly salary:")
+
+    
+    while newSalary <= 0:
+        print("Please enter a positive number.")
+        newSalary = input_utils.askValue("Please enter your full-time (100%) monthly salary:")
+
 #Workload Input 
     while True: 
         try:
@@ -115,7 +114,8 @@ def addMontly(budget):
         elif workLoad > 0 or workLoad <100:
             break
     
-    budget["income"] = newSalary
+    budget["fullTimeSalary"] = newSalary
+    budget["workLoad"] = workLoad
     return budget, newSalary, workLoad
     
     

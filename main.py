@@ -79,7 +79,7 @@ def main(message):
                 """)
 
         #save & exit
-        case "0":   
+        case "7":   
             storage.saveBudgetToJson(budget)
             print("Budget saved. Closing.")
 
