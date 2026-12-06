@@ -21,8 +21,7 @@ def main(message):
         4) delete item
         5) add or edit income
         6) export as pdf
-        7) save
-        8) exit
+        0) save & exit
         """)
 
     match(option):
@@ -79,7 +78,7 @@ def main(message):
                 """)
 
         #save & exit
-        case "7":   
+        case "0":   
             storage.saveBudgetToJson(budget)
             print("Budget saved. Closing.")
 
